@@ -1,3 +1,18 @@
+<?php
+// Help icon shown next to every entity-type filter (AVIARY-6584). The
+// tooltip behavior (hover, focus, tap, Escape) lives in js/visualization.js.
+$filterHelp = function ($key) use ($tab_tag) {
+    $tipId = 'filter_help_' . $key . '_' . $tab_tag;
+    ?>
+    <span class="filter-help">
+        <button type="button" class="filter-help-btn" aria-label="About these filters" aria-describedby="<?php echo $tipId; ?>" aria-expanded="false" aria-controls="<?php echo $tipId; ?>">
+            <i class="fa fa-question-circle" aria-hidden="true"></i>
+        </button>
+        <span role="tooltip" id="<?php echo $tipId; ?>" class="filter-help-tip">Use the filters to explore data layers. The organization may not have tagged all layers.</span>
+    </span>
+    <?php
+};
+?>
 
 <div id="wordcloud-tab-<?php echo $tab_tag; ?>">
     <div class="browser-content-holder">
@@ -9,7 +24,8 @@
                 <option value="date" selected="selected">Date</option>
                 <option value="org" selected="selected">Org</option>
                 <option value="event" selected="selected">Event</option>
-            </select> 
+            </select>
+            <?php $filterHelp('ww'); ?> 
         </div>
         <div id="wordcloud-<?php echo $tab_tag; ?>"></div> 
     </div>
@@ -44,6 +60,7 @@
                 <option value="org">Org</option>
                 <option value="event">Event</option>
             </select>
+            <?php $filterHelp('map'); ?>
         </div>
         <div id="map_area_<?php echo $tab_tag; ?>"></div>
 
@@ -69,7 +86,8 @@ $timeline_type_options = [
                 <?php foreach ($timeline_type_options as $value => $text): ?>
                     <option value="<?php echo $value; ?>"<?php echo in_array($value, $timeline_default_types, true) ? ' selected="selected"' : ''; ?>><?php echo $text; ?></option>
                 <?php endforeach; ?>
-            </select> 
+            </select>
+            <?php $filterHelp('timeline'); ?> 
         </div>
         <div class="timeline">
             <?php
@@ -139,7 +157,8 @@ $timeline_type_options = [
                 <option value="date" selected="selected">Date</option>
                 <option value="org" selected="selected">Org</option>
                 <option value="event" selected="selected">Event</option>
-            </select> 
+            </select>
+            <?php $filterHelp('browser'); ?> 
             <select id="sortDropdown<?php echo $tab_tag; ?>" data-id="<?php echo $tab_tag; ?>" class="browser-sort">
                 <option value="">Sort</option>
                 <option value="count-asc">Count ↑</option>

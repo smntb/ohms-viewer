@@ -65,7 +65,79 @@ function VisualizationJS() {
             $('#timeline_type_filter1, #timeline_type_filter2').on('change', applyTimelineFilter);
         }
         annotationPopup();
+        filterHelpTooltips();
 
+    };
+    // Help icon next to each entity-type filter (AVIARY-6584). Opens on
+    // mouse hover, keyboard focus and tap; closes on Escape, on leaving /
+    // blurring, or on a tap anywhere else. The tooltip sits inside
+    // .filter-help, so the pointer can move onto it without closing it.
+    const filterHelpTooltips = function () {
+        const open = function ($help) {
+            $('.filter-help.is-open').not($help).each(function () {
+                close($(this));
+            });
+            if ($help.hasClass('is-open')) {
+                return;
+            }
+            const $tip = $help.find('.filter-help-tip');
+            $tip.css('--filter-help-shift', '0px');
+            $help.addClass('is-open');
+            $help.find('.filter-help-btn').attr('aria-expanded', 'true');
+            // Keep the tooltip on screen (narrow/mobile layouts).
+            const rect = $tip[0].getBoundingClientRect();
+            const vw = document.documentElement.clientWidth;
+            const margin = 8;
+            let shift = 0;
+            if (rect.right > vw - margin) {
+                shift = (vw - margin) - rect.right;
+            }
+            if (rect.left + shift < margin) {
+                shift = margin - rect.left;
+            }
+            if (shift) {
+                $tip.css('--filter-help-shift', shift + 'px');
+            }
+        };
+        const close = function ($help) {
+            $help.removeClass('is-open');
+            $help.find('.filter-help-btn').attr('aria-expanded', 'false');
+        };
+
+        $(document)
+                .on('mouseenter', '.filter-help', function () {
+                    open($(this));
+                })
+                .on('mouseleave', '.filter-help', function () {
+                    const $help = $(this);
+                    if (!$help.find('.filter-help-btn').is(':focus')) {
+                        close($help);
+                    }
+                })
+                .on('focus', '.filter-help-btn', function () {
+                    open($(this).closest('.filter-help'));
+                })
+                .on('blur', '.filter-help-btn', function () {
+                    close($(this).closest('.filter-help'));
+                })
+                .on('click', '.filter-help-btn', function (e) {
+                    e.preventDefault();
+                    open($(this).closest('.filter-help'));
+                })
+                .on('click touchstart', function (e) {
+                    if (!$(e.target).closest('.filter-help').length) {
+                        $('.filter-help.is-open').each(function () {
+                            close($(this));
+                        });
+                    }
+                })
+                .on('keydown', function (e) {
+                    if ((e.key === 'Escape' || e.key === 'Esc') && $('.filter-help.is-open').length) {
+                        $('.filter-help.is-open').each(function () {
+                            close($(this));
+                        });
+                    }
+                });
     };
     const annotationPopup = function () {
 
